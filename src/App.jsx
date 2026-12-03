@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Header from "./components/Header.jsx";
 import Navigation from "./components/Navigation.jsx";
 import SearchBar from "./components/SearchBar.jsx";
@@ -15,31 +15,44 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
+  const [searchText, setSearchText] = useState("");
 
-  async function searchBooks(searchText) {
-    setLoading(true);
-    setError("");
-    setHasSearched(true);
-
-    try {
-      const url =
-        "https://openlibrary.org/search.json?q=" +
-        encodeURIComponent(searchText) + //encodeURIComponent converts characters that aren't safe in a URL. for example "harry potter" = "harry%20potter"
-        "&fields=key,title,author_name,first_publish_year,cover_i,subject&limit=20";
-      const response = await fetch(url);
-
-      if (!response.ok) {
-        throw new Error("Request failed"); // throw stops the function immediately and raises the error
-      }
-
-      const data = await response.json(); // response.json() reads the response body and converts the JSON text into a JavaScript object
-      setBooks(data.docs); // The books are in the docs array
-    } catch {
-      setBooks([]);
-      setError("Something went wrong while searching. Please try again.");
+  useEffect(() => {
+    if (searchText === "") {
+      return;
     }
 
-    setLoading(false);
+    async function searchBooks() {
+      setLoading(true);
+      setError("");
+
+      try {
+        const url =
+          "https://openlibrary.org/search.json?q=" +
+          encodeURIComponent(searchText) + //encodeURIComponent converts characters that aren't safe in a URL. for example "harry potter" = "harry%20potter"
+          "&fields=key,title,author_name,first_publish_year,cover_i,subject&limit=20";
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          throw new Error("Request failed"); // throw stops the function immediately and raises the error
+        }
+
+        const data = await response.json(); // response.json() reads the response body and converts the JSON text into a JavaScript object
+        setBooks(data.docs); // The books are in the docs array
+      } catch {
+        setBooks([]);
+        setError("Something went wrong while searching. Please try again.");
+      }
+
+      setLoading(false);
+    }
+
+    searchBooks();
+  }, [searchText]);
+
+  function handleSearch(text) {
+    setHasSearched(true);
+    setSearchText(text);
   }
 
   function saveBook(book) {
@@ -65,7 +78,7 @@ function App() {
         {activeSection === "discover" && (
           <section className="section">
             <h2>Discover</h2>
-            <SearchBar onSearch={searchBooks} />
+            <SearchBar onSearch={handleSearch} />
             {loading && <StatusMessage message="Looking for books..." />}
             {error && <StatusMessage message={error} type="error" />}
             {hasSearched && !loading && !error && books.length === 0 && (
