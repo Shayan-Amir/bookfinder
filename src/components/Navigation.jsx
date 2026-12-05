@@ -17,6 +17,13 @@ function Navigation({ activeSection, onChangeSection, savedCount }) {
       </button>
       <button
         type="button"
+        className={activeSection === "compare" ? "nav-button active" : "nav-button"}
+        onClick={() => onChangeSection("compare")}
+      >
+        Compare
+      </button>
+      <button
+        type="button"
         className={activeSection === "about" ? "nav-button active" : "nav-button"}
         onClick={() => onChangeSection("about")}
       >

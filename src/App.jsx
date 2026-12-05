@@ -5,6 +5,7 @@ import SearchBar from "./components/SearchBar.jsx";
 import StatusMessage from "./components/StatusMessage.jsx";
 import BookList from "./components/BookList.jsx";
 import ReadingList from "./components/ReadingList.jsx";
+import Compare from "./components/Compare.jsx";
 import About from "./components/About.jsx";
 import "./App.css";
 
@@ -96,6 +97,8 @@ function App() {
         {activeSection === "reading-list" && (
           <ReadingList savedBooks={savedBooks} onRemove={removeBook} />
         )}
+
+        {activeSection === "compare" && <Compare savedBooks={savedBooks} />}
 
         {activeSection === "about" && <About />}
       </main>
